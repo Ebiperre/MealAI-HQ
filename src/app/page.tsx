@@ -36,6 +36,20 @@ export default function Home() {
       <div className="mx-auto max-w-4xl">
         {/* Header */}
         <div className="mb-8 text-center">
+          <div className="mb-4 flex justify-end gap-3">
+            <a
+              href="/planner"
+              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+            >
+              📅 Weekly Planner
+            </a>
+            <a
+              href="/admin"
+              className="rounded bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900"
+            >
+              Admin Dashboard
+            </a>
+          </div>
           <h1 className="mb-2 text-4xl font-bold text-gray-900 sm:text-5xl">
             MealAI HQ
           </h1>

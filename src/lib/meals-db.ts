@@ -1,7 +1,9 @@
 import type { Meal } from '@/types';
+import { connectDB } from './mongodb';
+import MealModel from '@/models/Meal';
 
-// Mock database - will be replaced with actual database later
-const MEALS_DB: Meal[] = [
+// Mock database - kept for seeding purposes
+export const MEALS_SEED_DATA: Meal[] = [
   {
     id: 'jollof-rice-001',
     name: 'Jollof Rice',
@@ -240,22 +242,34 @@ const MEALS_DB: Meal[] = [
 ];
 
 export async function getMeals(): Promise<Meal[]> {
-  // Simulate database call
-  return Promise.resolve(MEALS_DB);
+  await connectDB();
+  const meals = await MealModel.find({}).lean();
+  return meals.map(meal => ({
+    ...meal,
+    createdAt: new Date(meal.createdAt),
+    updatedAt: new Date(meal.updatedAt),
+  })) as Meal[];
 }
 
 export async function getMealById(id: string): Promise<Meal | null> {
-  const meal = MEALS_DB.find((m) => m.id === id);
-  return Promise.resolve(meal || null);
+  await connectDB();
+  const meal = await MealModel.findOne({ id }).lean();
+  if (!meal) return null;
+  return {
+    ...meal,
+    createdAt: new Date(meal.createdAt),
+    updatedAt: new Date(meal.updatedAt),
+  } as Meal;
 }
 
 export async function searchMeals(query: string): Promise<Meal[]> {
-  const lowerQuery = query.toLowerCase();
-  const results = MEALS_DB.filter(
-    (meal) =>
-      meal.name.toLowerCase().includes(lowerQuery) ||
-      meal.description.toLowerCase().includes(lowerQuery) ||
-      meal.tags.some((tag) => tag.toLowerCase().includes(lowerQuery))
-  );
-  return Promise.resolve(results);
+  await connectDB();
+  const meals = await MealModel.find({
+    $text: { $search: query }
+  }).lean();
+  return meals.map(meal => ({
+    ...meal,
+    createdAt: new Date(meal.createdAt),
+    updatedAt: new Date(meal.updatedAt),
+  })) as Meal[];
 }
